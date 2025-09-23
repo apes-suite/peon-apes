@@ -228,7 +228,7 @@ def run():
               sys.exit(1)
 
             # run harvester
-            runcmd = runprefix + [expanded_path(args.harvester), hvsfile.name]
+            runcmd = runprefix + [expanded_path(args.harvester), os.path.basename(hvsfile.name)]
             print(" ".join(runcmd))
             hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE, env=os.environ)
             (hvslog, hvserr) = hvspipe.communicate()
