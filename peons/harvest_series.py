@@ -230,7 +230,7 @@ def run():
             # run harvester
             runcmd = runprefix + [expanded_path(args.harvester), hvsfile.name]
             print(" ".join(runcmd))
-            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE cwd=os.getcwd())
+            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE, cwd=os.getcwd())
             (hvslog, hvserr) = hvspipe.communicate()
             if sys.version_info[0] > 2:
               hvslog = hvslog.decode('ascii')
