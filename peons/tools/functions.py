@@ -31,7 +31,7 @@ import re
 # Generate the lua script from the .template
 # We use the pyratemplate to do this process
 def genscript( hvsfile, infile, st_dict):
-  from pyratemp import pyratemp
+  import pyratemp
 
   # Define Lua params as dict and use them in the dict
   #st_dict = {'out':out_folder+os.sep, 'samplelevel':samplelevel, 'file':infile}
