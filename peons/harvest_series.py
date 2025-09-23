@@ -56,6 +56,7 @@ import os
 import shutil
 import string
 import fileinput
+import tempfile
 
 from peons.tools.functions import *
 from peons.tools import configuration
@@ -149,7 +150,6 @@ def run():
   ### Finished option section ###
   
   
-  hvsfile = 'harvest_series.lua'
   if isinstance(args.files, str):
     infileList = getFileNames(args.files.split(','))
   else:
@@ -178,11 +178,9 @@ def run():
   finished_trackHeader = False
   
   # Create a sequence for the command to run in Popen
+  runprefix = []
   if args.run != '':
-    runcmd = args.run.split()
-  else:
-    runcmd = [] 
-  runcmd += [expanded_path(args.harvester), hvsfile]
+    runprefix = args.run.split()
   
   regexp_track = re.compile('Writing TRACK to disk')
   regexp_pvtu = re.compile('Opening P?VTU file')
@@ -222,30 +220,36 @@ def run():
   
         if not args.harvester == 'stl2vtp':
           # generate harvester.lua
-          success = genscript(hvsfile, iFile, vars(args))
-          if not success:
-            print(' Error in generating intermediate script')
-            sys.exit(1)
-  
-          # run harvester
-          hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE)
-          (hvslog, hvserr) = hvspipe.communicate()
-          if sys.version_info[0] > 2:
-            hvslog = hvslog.decode('ascii')
-            hvserr = hvserr.decode('ascii')
-          success = hvspipe.returncode
-          if not args.quiet:
-            print(hvslog)
-          if success == 0:
-            pvtufile = None
-            trackfile = None
-            for line in hvslog.split('\n'):
-              if regexp_track.search(line):
-                trackfile_withprefix = line.rstrip().split(' ')[-1]
-                trackfile = os.path.basename(trackfile_withprefix)
-              if regexp_pvtu.search(line):
-                vtufile_withprefix = line.rstrip().split(' ')[-1]
-                pvtufile = os.path.basename(vtufile_withprefix)
+          runcmd = runprefix + [expanded_path(args.harvester)]
+          with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series-',
+                                           delete_on_close=False, dir=os.getcwd()) as hvsfile:
+            success = genscript(hvsfile, iFile, vars(args))
+            runcmd += [os.path.basename(hvsfile.name)]
+            hvsfile.close()
+            if not success:
+              print(' Error in generating intermediate script')
+              sys.exit(1)
+
+            # run harvester
+            print(" ".join(runcmd))
+            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE)
+            (hvslog, hvserr) = hvspipe.communicate()
+            if sys.version_info[0] > 2:
+              hvslog = hvslog.decode('ascii')
+              hvserr = hvserr.decode('ascii')
+            success = hvspipe.returncode
+            if not args.quiet:
+              print(hvslog)
+            if success == 0:
+              pvtufile = None
+              trackfile = None
+              for line in hvslog.split('\n'):
+                if regexp_track.search(line):
+                  trackfile_withprefix = line.rstrip().split(' ')[-1]
+                  trackfile = os.path.basename(trackfile_withprefix)
+                if regexp_pvtu.search(line):
+                  vtufile_withprefix = line.rstrip().split(' ')[-1]
+                  pvtufile = os.path.basename(vtufile_withprefix)
         else:
           pvtufile = None
           trackfile = None

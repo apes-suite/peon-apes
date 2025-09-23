@@ -164,7 +164,7 @@ Defaults to {0}.
     '''
 
     # Update defaults according to the settings in the configuration file.
-    config = configparser.SafeConfigParser()
+    config = configparser.ConfigParser()
     try:
       # Try to ordinarily read the configuration from the provided config file.
       read_configs = config.read([self.config_file])

@@ -31,7 +31,7 @@ import re
 # Generate the lua script from the .template
 # We use the pyratemplate to do this process
 def genscript( hvsfile, infile, st_dict):
-  from pyratemp import pyratemp
+  import pyratemp
 
   # Define Lua params as dict and use them in the dict
   #st_dict = {'out':out_folder+os.sep, 'samplelevel':samplelevel, 'file':infile}
@@ -50,10 +50,8 @@ def genscript( hvsfile, infile, st_dict):
       # Create not yet existing out directory.
       os.makedirs(st_dict['out'])
 
-  luafile = open(hvsfile, "w")
   mytemplate = pyratemp.Template(filename=st_dict['template'], data=st_dict)
-  luafile.write(mytemplate(file=infile))
-  luafile.close()
+  hvsfile.write(mytemplate(file=infile))
   return True
 
 def expanded_path(pathname):
