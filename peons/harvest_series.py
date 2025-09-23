@@ -220,34 +220,35 @@ def run():
   
         if not args.harvester == 'stl2vtp':
           # generate harvester.lua
+          runcmd = runprefix + [expanded_path(args.harvester)]
           with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series-',
                                            delete=False, dir=os.getcwd()) as hvsfile:
             success = genscript(hvsfile, iFile, vars(args))
-            if not success:
-              print(' Error in generating intermediate script')
-              sys.exit(1)
+            runcmd += [os.path.basename(hvsfile.name)]
+          if not success:
+            print(' Error in generating intermediate script')
+            sys.exit(1)
 
-            # run harvester
-            runcmd = runprefix + [expanded_path(args.harvester), os.path.basename(hvsfile.name)]
-            print(" ".join(runcmd))
-            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE, env=os.environ)
-            (hvslog, hvserr) = hvspipe.communicate()
-            if sys.version_info[0] > 2:
-              hvslog = hvslog.decode('ascii')
-              hvserr = hvserr.decode('ascii')
-            success = hvspipe.returncode
-            if not args.quiet:
-              print(hvslog)
-            if success == 0:
-              pvtufile = None
-              trackfile = None
-              for line in hvslog.split('\n'):
-                if regexp_track.search(line):
-                  trackfile_withprefix = line.rstrip().split(' ')[-1]
-                  trackfile = os.path.basename(trackfile_withprefix)
-                if regexp_pvtu.search(line):
-                  vtufile_withprefix = line.rstrip().split(' ')[-1]
-                  pvtufile = os.path.basename(vtufile_withprefix)
+          # run harvester
+          print(" ".join(runcmd))
+          hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE, env=os.environ)
+          (hvslog, hvserr) = hvspipe.communicate()
+          if sys.version_info[0] > 2:
+            hvslog = hvslog.decode('ascii')
+            hvserr = hvserr.decode('ascii')
+          success = hvspipe.returncode
+          if not args.quiet:
+            print(hvslog)
+          if success == 0:
+            pvtufile = None
+            trackfile = None
+            for line in hvslog.split('\n'):
+              if regexp_track.search(line):
+                trackfile_withprefix = line.rstrip().split(' ')[-1]
+                trackfile = os.path.basename(trackfile_withprefix)
+              if regexp_pvtu.search(line):
+                vtufile_withprefix = line.rstrip().split(' ')[-1]
+                pvtufile = os.path.basename(vtufile_withprefix)
         else:
           pvtufile = None
           trackfile = None
