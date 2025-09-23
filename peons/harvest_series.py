@@ -220,7 +220,7 @@ def run():
   
         if not args.harvester == 'stl2vtp':
           # generate harvester.lua
-          with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series') as hvsfile:
+          with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series', delete=False) as hvsfile:
             success = genscript(hvsfile, iFile, vars(args))
             if not success:
               print(' Error in generating intermediate script')
