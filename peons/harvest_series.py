@@ -221,7 +221,7 @@ def run():
         if not args.harvester == 'stl2vtp':
           # generate harvester.lua
           with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series-',
-                                           delete=False, cwd=os.getcwd()) as hvsfile:
+                                           delete=False) as hvsfile:
             success = genscript(hvsfile, iFile, vars(args))
             if not success:
               print(' Error in generating intermediate script')
@@ -230,7 +230,7 @@ def run():
             # run harvester
             runcmd = runprefix + [expanded_path(args.harvester), hvsfile.name]
             print(" ".join(runcmd))
-            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE)
+            hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE cwd=os.getcwd())
             (hvslog, hvserr) = hvspipe.communicate()
             if sys.version_info[0] > 2:
               hvslog = hvslog.decode('ascii')
