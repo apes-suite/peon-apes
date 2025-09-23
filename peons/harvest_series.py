@@ -222,7 +222,7 @@ def run():
           # generate harvester.lua
           runcmd = runprefix + [expanded_path(args.harvester)]
           with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', prefix='hvs_series-',
-                                           delete=False, dir=os.getcwd()) as hvsfile:
+                                           delete_on_close=False, dir=os.getcwd()) as hvsfile:
             success = genscript(hvsfile, iFile, vars(args))
             runcmd += [os.path.basename(hvsfile.name)]
           if not success:
@@ -231,7 +231,7 @@ def run():
 
           # run harvester
           print(" ".join(runcmd))
-          hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE, env=os.environ)
+          hvspipe = subprocess.Popen(runcmd, stdout=PIPE, stderr=PIPE)
           (hvslog, hvserr) = hvspipe.communicate()
           if sys.version_info[0] > 2:
             hvslog = hvslog.decode('ascii')
