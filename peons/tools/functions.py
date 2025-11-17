@@ -71,13 +71,13 @@ def getFileNames(infiles):
   return infileList     
 
 # get timestamp from restart file
-def getTimestamp(infile, lua_exec):
-  getTime = "dofile '"+infile+"'; print(string.format('%.7E', time_point.sim))"
-  time = Popen([lua_exec,"-e", getTime], stdout=PIPE)
-  stamp = time.communicate()[0]
-  if sys.version_info[0] > 2:
-    stamp = stamp.decode('ascii')
-  return stamp
+def getTimestamp(infile):
+  import lupa
+  lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+  with open(infile) as f:
+    lua.execute(f.read())
+  time = lua.globals().time_point.sim
+  return f"{time:.7e}"
 
 def writePVDHeader(funit):
   funit.write("<?xml version=\"1.0\"?>\n")

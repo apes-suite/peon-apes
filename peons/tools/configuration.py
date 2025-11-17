@@ -108,10 +108,6 @@ The generated file will have the name provided in this argument.
                       default = 'harvester',
                       help = 'The path to the harvester binary. Default: harvester')
 
-  parser.add_argument('--lua', '-l',
-                      default = 'lua',
-                      help = 'The path to the lua binary. Default: lua')
-
   parser.add_argument('--out', '-o',
                       default = 't_series'+os.sep,
                       help = '''

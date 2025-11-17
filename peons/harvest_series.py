@@ -164,7 +164,7 @@ def run():
     if args.harvester == 'stl2vtp':
       timestamp = float(iFile.split('_t')[1].strip('.stl'))
     elif not visMesh:
-      timestamp = float(getTimestamp(iFile,args.lua).strip())
+      timestamp = float(getTimestamp(iFile).strip())
     else:
       timestamp = 0.0
   
